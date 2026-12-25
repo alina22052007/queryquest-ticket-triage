@@ -1,0 +1,3 @@
+timestamp_utc,ticket_id,category,urgency,retried,action,edited,provider,reply_preview
+2026-12-11 08:18:39 UTC,T001,refund_request,medium,0,Approved,No,baseline,"Thank you for contacting QueryQuest Billing Support regarding invoice INV-QQ-0001. We understand your concern. According to our standard billing policy, monthly subscriptions are e"
+2026-12-11 08:23:34 UTC,T001,refund_request,medium,0,Rejected,No,baseline,"Thank you for contacting QueryQuest Billing Support regarding invoice INV-QQ-0001. We understand your concern. According to our standard billing policy, monthly subscriptions are e"

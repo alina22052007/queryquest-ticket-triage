@@ -1,0 +1,11 @@
+run_number,ticket_id,json_valid,category,urgency,variation,retried,latency_ms,error
+1,T001,True,refund_request,medium,none,False,831.6,
+2,T001,True,refund_request,medium,none,False,866.8,
+3,T001,True,refund_request,medium,none,False,954.5,
+4,T001,True,refund_request,medium,none,False,949.7,
+5,T001,True,refund_request,medium,none,False,732.1,
+6,T001,True,refund_request,medium,none,False,778.7,
+7,T001,True,refund_request,medium,none,False,982.6,
+8,T001,True,refund_request,medium,none,False,588.4,
+9,T001,True,refund_request,medium,none,False,897.7,
+10,T001,True,refund_request,medium,none,False,526.2,

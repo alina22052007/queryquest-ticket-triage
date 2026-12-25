@@ -1,0 +1,23 @@
+# Environment & secrets (never commit real keys or credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+.clasprc.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local tooling / temp artifacts
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+*.tmp
+*.log

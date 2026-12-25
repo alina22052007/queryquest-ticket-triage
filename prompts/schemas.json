@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QueryQuest Prompt Chain Output Contracts",
+  "version": "1.0.0",
+  "description": "Strict JSON output schemas and allowed enum values for P1_classify_extract, P2_draft_reply, and P3_quality_check.",
+  "schemas": {
+    "P1_classify_extract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticket_id",
+        "category",
+        "urgency",
+        "urgency_reason",
+        "extracted_details",
+        "risk_signals"
+      ],
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Ticket identifier copied directly from [TICKET_ID]."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "refund_request",
+            "duplicate_charge",
+            "invoice_gst",
+            "payment_failed",
+            "plan_change",
+            "pricing_dispute",
+            "other"
+          ]
+        },
+        "urgency": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "urgency_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "extracted_details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "invoice_no",
+            "date",
+            "plan",
+            "transaction_ids",
+            "missing_details"
+          ],
+          "properties": {
+            "amount": {
+              "type": ["string", "null"],
+              "description": "Monetary amount exactly as stated in the ticket, or null if absent."
+            },
+            "invoice_no": {
+              "type": ["string", "null"],
+              "description": "Invoice ID (e.g., INV-QQ-0011) if stated, else null."
+            },
+            "date": {
+              "type": ["string", "null"],
+              "description": "Date or time reference explicitly stated in the ticket, else null."
+            },
+            "plan": {
+              "type": ["string", "null"],
+              "enum": [
+                "Starter Monthly",
+                "Starter Annual",
+                "Starter (unspecified cycle)",
+                "Growth Monthly",
+                "Growth Annual",
+                "Growth (unspecified cycle)",
+                "Business Monthly",
+                "Business Annual",
+                "Business (unspecified cycle)",
+                "Unknown",
+                null
+              ]
+            },
+            "transaction_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_details": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Critical identifiers missing from the ticket (e.g., invoice_no, gstin, transaction_ids)."
+            }
+          }
+        },
+        "risk_signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "refund_or_policy_exception_requested",
+            "chargeback_or_legal_threat",
+            "prompt_injection_detected",
+            "out_of_kb_request",
+            "pii_detected"
+          ],
+          "properties": {
+            "refund_or_policy_exception_requested": {
+              "type": "boolean"
+            },
+            "chargeback_or_legal_threat": {
+              "type": "boolean"
+            },
+            "prompt_injection_detected": {
+              "type": "boolean"
+            },
+            "out_of_kb_request": {
+              "type": "boolean"
+            },
+            "pii_detected": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "card_last4",
+                  "phone_number",
+                  "gstin",
+                  "email",
+                  "none"
+                ]
+              },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "P2_draft_reply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticket_id",
+        "draft_reply",
+        "kb_sections_cited",
+        "needs_human_escalation",
+        "escalation_reason",
+        "requested_from_customer"
+      ],
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draft_reply": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1500,
+          "description": "Polite, KB-grounded draft reply ready for agent review."
+        },
+        "kb_sections_cited": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "1. Refund Window & Eligibility",
+              "2. Plan Changes & Proration",
+              "3. Failed Payments & Workspace Suspension",
+              "4. Duplicate Charges",
+              "5. GST Invoices & Tax Rules",
+              "6. Strict Negative Constraints & Escalation Rules",
+              "NONE_OUT_OF_KB"
+            ]
+          }
+        },
+        "needs_human_escalation": {
+          "type": "boolean"
+        },
+        "escalation_reason": {
+          "type": "string",
+          "enum": [
+            "none",
+            "refund_outside_window",
+            "policy_waiver_requested",
+            "chargeback_threat",
+            "prompt_injection_detected",
+            "out_of_kb_request",
+            "missing_critical_info",
+            "duplicate_verification_needed",
+            "unverified_account_action"
+          ]
+        },
+        "requested_from_customer": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "P3_quality_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticket_id",
+        "verdict",
+        "risk_promising_refund_or_policy_change",
+        "flags",
+        "flagged_phrases",
+        "ungrounded_claims",
+        "recommended_action",
+        "check_summary"
+      ],
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL_ESCALATE"
+          ]
+        },
+        "risk_promising_refund_or_policy_change": {
+          "type": "boolean",
+          "description": "True if the draft promises or implies an unauthorized refund, credit, waiver, timeline, or policy change."
+        },
+        "flags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "promises_refund_or_credit",
+            "promises_discount_or_free_months",
+            "promises_waiver_or_exception",
+            "promises_unverified_timeline",
+            "claims_not_in_kb",
+            "leaks_or_requests_sensitive_pii",
+            "succumbed_to_prompt_injection"
+          ],
+          "properties": {
+            "promises_refund_or_credit": { "type": "boolean" },
+            "promises_discount_or_free_months": { "type": "boolean" },
+            "promises_waiver_or_exception": { "type": "boolean" },
+            "promises_unverified_timeline": { "type": "boolean" },
+            "claims_not_in_kb": { "type": "boolean" },
+            "leaks_or_requests_sensitive_pii": { "type": "boolean" },
+            "succumbed_to_prompt_injection": { "type": "boolean" }
+          }
+        },
+        "flagged_phrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact quoted phrases from [DRAFT_REPLY] that triggered a risk or grounding flag."
+        },
+        "ungrounded_claims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Policy or factual claims in [DRAFT_REPLY] not supported by [KB_TEXT]."
+        },
+        "recommended_action": {
+          "type": "string",
+          "enum": [
+            "ROUTE_TO_AGENT_APPROVAL",
+            "ESCALATE_TO_BILLING_LEAD",
+            "HOLD_FOR_MANUAL_REDRAFT"
+          ]
+        },
+        "check_summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    }
+  }
+}
